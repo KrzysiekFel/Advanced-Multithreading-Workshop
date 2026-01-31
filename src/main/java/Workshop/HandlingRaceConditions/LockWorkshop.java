@@ -1,15 +1,21 @@
 package Workshop.HandlingRaceConditions;
 
+import java.util.concurrent.locks.ReentrantLock;
+
 public class LockWorkshop {
     public static int counter = 0;
+    public static ReentrantLock reentrantLock = new ReentrantLock();
     public static class MyRunnable implements Runnable
     {
         //TODO: use ReentrantLock to prevent race condition
+
         @Override
         public void run() {
             int i;
             for (i = 0; i < 1_000_000; i++) {
+                reentrantLock.lock();
                 counter += 1;
+                reentrantLock.unlock();
             }
             System.out.println("number of increments in " + Thread.currentThread().getName() + ": " + i);
         }

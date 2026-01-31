@@ -22,11 +22,18 @@ public class DeadlockPreventionWorkshop {
         //TODO: prevent deadlock
         //HINT: if you make sure that all locks are always taken in the same order by any thread, deadlocks cannot occur
         System.out.println(Thread.currentThread().getName() + " is attempting to lock " + r1.getName());
-        synchronized (r1) {
+        Resource first = r1;
+        Resource second = r2;
+        if (r1.getId() > r2.getId()) {
+            first = r2;
+            second = r1;
+        }
+
+        synchronized (first) {
             System.out.println("+ " +Thread.currentThread().getName() + " locked " + r1.getName());
             try { Thread.sleep(100); } catch (InterruptedException ignored) {}
             System.out.println(Thread.currentThread().getName() + " is attempting to lock " + r2.getName());
-            synchronized (r2) {
+            synchronized (second) {
                 System.out.println("+ " +Thread.currentThread().getName() + " locked " + r2.getName());
                 System.out.println(Thread.currentThread().getName() + " using " + r1.getName() + " and " + r2.getName());
             }
