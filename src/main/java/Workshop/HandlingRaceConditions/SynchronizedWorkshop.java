@@ -9,7 +9,9 @@ public class SynchronizedWorkshop {
         public void run() {
             int i;
             for (i = 0; i < 1_000_000; i++) {
-                    counter += 1;
+                    synchronized(SynchronizedWorkshop.class) {
+                        counter += 1;
+                }
             }
             System.out.println("number of increments in " + Thread.currentThread().getName() + ": " + i);
         }

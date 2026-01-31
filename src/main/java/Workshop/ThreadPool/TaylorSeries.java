@@ -20,13 +20,24 @@ public class TaylorSeries {
         @Override
         public void run() {
             // TODO: Calculate the n-th term of the Taylor series for sin(x)
+            BigDecimal term =
+                    (n % 2 == 0 ? BigDecimal.ONE : BigDecimal.ONE.negate())
+                            .multiply(x.pow(2 * n + 1, mc), mc)
+                            .divide(factorial(2 * n + 1), mc);
             // TODO: Add the term to the global sum (ensure thread-safety)
+            synchronized(TaylorSeries.class) {
+                sum = sum.add(term, mc);
+            }
         }
 
 
         // TODO: Implement factorial(n) using BigDecimal
         public BigDecimal factorial(int n){
-            return new BigDecimal(0);
+            BigDecimal result = BigDecimal.ONE;
+            for (int i = 2; i <= n; i++) {
+                result = result.multiply(BigDecimal.valueOf(i));
+            }
+            return result;
         }
     }
     public static BigDecimal sum;
@@ -40,7 +51,9 @@ public class TaylorSeries {
 
         for (int i = 0; i < 100; i++) {
             //TODO: create a CalculateSin for the i-th term
+            CalculateSin calculateSin = new CalculateSin(x, i);
             //TODO: execute it using executor service
+            threadPool.execute(calculateSin);
         }
 
         threadPool.shutdown();
